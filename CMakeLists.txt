@@ -72,7 +72,15 @@ ExternalProject_Add_Step(${ADS_EXTERNAL_PROJECT_NAME} closed_socket_patch
 
 # ros buildfarm fix: separate ExternalProject install step from the clone/uild steps.
 # Reference: https://github.com/ros-industrial/ros2_canopen/blob/master/lely_core_libraries/CMakeLists.txt
-install(CODE "execute_process(COMMAND ${CMAKE_COMMAND} --install ${EXTERNAL_PROJECT_BINARY_DIR} --config ${CMAKE_BUILD_TYPE})")
+install(CODE "
+  execute_process(
+    COMMAND \"${CMAKE_COMMAND}\" --install \"${EXTERNAL_PROJECT_BINARY_DIR}\" --config \"${CMAKE_BUILD_TYPE}\"
+    RESULT_VARIABLE ads_install_result
+  )
+  if(NOT ads_install_result STREQUAL \"0\")
+    message(FATAL_ERROR \"ADS install failed: \${ads_install_result}\")
+  endif()
+")
 
 add_library(ads_vendor INTERFACE)
 add_library(ads_vendor::ads_vendor ALIAS ads_vendor)
